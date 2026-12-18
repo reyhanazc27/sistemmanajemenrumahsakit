@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MediCare{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin_services') }}">Jenis Layanan</a> <span>/</span> {{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">LAYANAN RUMAH SAKIT</div><h1>{{ title }}</h1><p class="page-subtitle">Harga yang berlaku saat konfirmasi akan tersimpan pada tagihan.</p></div><a class="button button-secondary" href="{{ url_for('admin_services') }}">← Kembali</a></div>
+<section class="panel form-panel">
+  {% if errors %}<div class="alert alert-error"><strong>Periksa formulir:</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="patient-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label class="field field-wide">Nama layanan<input name="name" value="{{ values.name }}" maxlength="120" placeholder="Contoh: Konsultasi Dokter Umum" required></label>
+      <label class="field field-wide">Spesialisasi
+        <select name="specialty_id" required>
+          <option value="" disabled {{ 'selected' if not values.specialty_id }}>Pilih spesialisasi layanan</option>
+          {% for specialty in specialties %}<option value="{{ specialty.id }}" {{ 'selected' if values.specialty_id|string == specialty.id|string }}>{{ specialty.name }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Harga (Rupiah)<input type="number" name="price" value="{{ values.price }}" min="1" step="1000" required></label>
+      <label class="field">Durasi (menit)<input type="number" name="duration_minutes" value="{{ values.duration_minutes }}" min="5" max="480" step="5" required></label>
+      <label class="field field-wide">Deskripsi<textarea name="description" rows="3" maxlength="500" placeholder="Keterangan singkat layanan">{{ values.description }}</textarea></label>
+    </div>
+    {% if title == "Tambah Layanan" %}<p class="form-hint">Layanan hanya akan ditawarkan kepada dokter dengan spesialisasi yang sama. <a href="{{ url_for('admin_specialties') }}">Kelola spesialisasi</a></p>{% endif %}
+    <div class="form-actions"><a class="button button-secondary" href="{{ url_for('admin_services') }}">Batal</a><button class="button button-primary" type="submit">Simpan Layanan →</button></div>
+  </form>
+</section>
+{% endblock %}

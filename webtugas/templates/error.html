@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MediCare{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <div class="error-icon">!</div>
+  <div class="eyebrow">AKSES MEDICARE</div>
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Kembali</a>
+</section>
+{% endblock %}

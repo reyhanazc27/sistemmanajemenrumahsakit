@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Portal Pasien | MediCare{% endblock %}
+{% block breadcrumb %}Portal Pasien{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">PORTAL PASIEN</div>
+    <h1>Halo, {{ patient.full_name.split()[0] }} 👋</h1>
+    <p class="page-subtitle">Berikut informasi pasien yang terhubung dengan akun Anda.</p>
+  </div>
+  <div class="heading-actions">
+    <span class="record-chip">No. Rekam Medis <strong>RM-{{ "%05d"|format(patient.id) }}</strong></span>
+    <a class="button button-primary" href="{{ url_for('new_appointment') }}">Buat Janji Temu <span aria-hidden="true">→</span></a>
+  </div>
+</div>
+<section class="panel portal-panel">
+  <div class="portal-card-heading">
+    <div class="patient-avatar avatar-{{ patient.id % 5 }}">{{ patient.full_name[:1]|upper }}</div>
+    <div><h2>{{ patient.full_name }}</h2><p>Informasi profil dan perawatan</p></div>
+    <span class="status-badge {{ 'status-active' if patient.status == 'Aktif' else 'status-done' }}"><span></span>{{ patient.status }}</span>
+  </div>
+  <div class="portal-details">
+    <div class="portal-detail"><span>Jenis kelamin</span><strong>{{ patient.gender }}</strong></div>
+    <div class="portal-detail"><span>Tanggal lahir</span><strong>{{ patient.birth_date.strftime("%d %B %Y") }}</strong></div>
+    <div class="portal-detail"><span>Nomor telepon</span><strong>{{ patient.phone }}</strong></div>
+    <div class="portal-detail"><span>Golongan darah</span><strong><span class="blood-chip">{{ patient.blood_type }}</span></strong></div>
+    <div class="portal-detail detail-wide"><span>Alamat</span><strong>{{ patient.address }}</strong></div>
+  </div>
+  <div class="portal-note"><span class="help-icon">i</span><p>Informasi ini hanya dapat dilihat oleh akun Anda. Untuk koreksi data atau pertanyaan perawatan, silakan hubungi petugas rumah sakit.</p></div>
+</section>
+<section class="panel portal-appointments">
+  <div class="panel-heading">
+    <div><h2>Janji Temu Terbaru</h2><p>Lihat status jadwal dan tagihan Anda.</p></div>
+    <a class="action-link" href="{{ url_for('patient_appointments') }}">Lihat semua</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>JADWAL</th><th>DOKTER</th><th>LAYANAN</th><th>STATUS</th><th>TAGIHAN</th></tr></thead>
+      <tbody>
+        {% for appointment in appointments[:3] %}
+        <tr>
+          <td>{{ appointment.starts_at.strftime("%d %b %Y, %H:%M") }}</td>
+          <td>{{ appointment.doctor_name }}</td>
+          <td>{{ appointment.service_name }}</td>
+          <td><span class="status-badge status-{{ appointment.status }}">{{ appointment_states[appointment.status] if appointment_states is defined else appointment.status }}</span></td>
+          <td>{% if appointment.billing_id %}Rp {{ "{:,.0f}".format(appointment.amount).replace(",", ".") }} · {{ "Lunas" if appointment.billing_status == "paid" else "Belum dibayar" }}{% else %}—{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5"><div class="empty-state"><strong>Belum ada janji temu</strong><p>Pilih jadwal dokter yang tersedia untuk memulai.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

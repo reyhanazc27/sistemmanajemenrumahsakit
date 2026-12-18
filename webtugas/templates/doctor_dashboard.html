@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Jadwal Dokter | MediCare{% endblock %}
+{% block breadcrumb %}Jadwal Dokter{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">DASHBOARD DOKTER</div><h1>{{ doctor.full_name }}</h1><p class="page-subtitle">{{ doctor.specialty }} · Kelola slot dan permintaan konsultasi.</p></div><a class="button button-secondary" href="{{ url_for('billing') }}">Lihat Billing</a></div>
+<section class="panel schedule-panel">
+  <div class="panel-heading"><div><h2>Buka Slot Janji Temu</h2><p>Pasien dapat memilih slot yang Anda tambahkan di sini.</p></div></div>
+  {% if not doctor.is_active %}<div class="alert alert-error">Akun dokter nonaktif; pasien tidak dapat memesan slot baru.</div>{% endif %}
+  {% if services %}
+  <form method="post" action="{{ url_for('add_doctor_slot') }}" class="schedule-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field">Jenis layanan<select name="service_id" required>{% for service in services %}<option value="{{ service.id }}">{{ service.name }} · Rp {{ "{:,.0f}".format(service.price).replace(",", ".") }} · {{ service.duration_minutes }} menit</option>{% endfor %}</select></label>
+    <label class="field">Tanggal dan waktu<input type="datetime-local" name="starts_at" min="{{ now_local }}" required></label>
+    <button class="button button-primary" type="submit">Tambah Slot</button>
+  </form>
+  {% else %}<div class="empty-state"><strong>Jenis layanan belum tersedia</strong><p>Hubungi admin untuk menambahkan layanan terlebih dahulu.</p></div>{% endif %}
+</section>
+<section class="panel table-panel">
+  <div class="panel-heading"><div><h2>Permintaan Janji Temu</h2><p>Konfirmasi janji untuk menerbitkan billing layanan.</p></div></div>
+  <div class="table-wrap">
+    <table><thead><tr><th>JADWAL</th><th>PASIEN</th><th>LAYANAN</th><th>CATATAN</th><th>STATUS</th><th>AKSI</th></tr></thead>
+      <tbody>
+      {% for appointment in appointments %}
+      <tr>
+        <td>{{ appointment.starts_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td><strong>{{ appointment.patient_name }}</strong><div class="muted-small">{{ appointment.patient_phone }}</div></td>
+        <td>{{ appointment.service_name }}<div class="muted-small">Rp {{ "{:,.0f}".format(appointment.price).replace(",", ".") }}</div></td>
+        <td>{{ appointment.reason or "—" }}</td>
+        <td><span class="status-badge status-{{ appointment.status }}">{{ appointment_states[appointment.status] }}</span></td>
+        <td><div class="row-actions">
+          {% if appointment.status == "pending" %}
+          <form method="post" action="{{ url_for('change_doctor_appointment', appointment_id=appointment.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="confirmed"><button class="action-link" type="submit">Konfirmasi</button></form>
+          <form method="post" action="{{ url_for('change_doctor_appointment', appointment_id=appointment.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="rejected"><button class="action-link action-delete" type="submit">Tolak</button></form>
+          {% elif appointment.status == "confirmed" %}
+          <form method="post" action="{{ url_for('change_doctor_appointment', appointment_id=appointment.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="completed"><button class="action-link" type="submit">Tandai selesai</button></form>
+          {% elif appointment.billing_id %}<span class="muted-small">{{ "Lunas" if appointment.billing_status == "paid" else "Belum lunas" }}</span>{% else %}—{% endif %}
+        </div></td>
+      </tr>
+      {% else %}<tr><td colspan="6"><div class="empty-state"><strong>Belum ada permintaan janji temu</strong><p>Janji yang diajukan pasien akan tampil di sini.</p></div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>Slot Mendatang</h2><p>Slot terbuka dapat dipilih pasien; slot terisi tidak bisa dipakai kembali.</p></div></div>
+  <div class="table-wrap">
+    <table><thead><tr><th>WAKTU</th><th>LAYANAN</th><th>DURASI</th><th>STATUS</th></tr></thead>
+      <tbody>{% for slot in slots %}<tr><td>{{ slot.starts_at.strftime("%d %b %Y, %H:%M") }}</td><td>{{ slot.service_name }}</td><td>{{ slot.duration_minutes }} menit</td><td><span class="status-badge {{ 'status-active' if slot.is_available else 'status-done' }}">{{ "Tersedia" if slot.is_available else "Dipesan" }}</span></td></tr>{% else %}<tr><td colspan="4" class="empty-row">Belum ada slot. Tambahkan jadwal di atas.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

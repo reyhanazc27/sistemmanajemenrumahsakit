@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MediCare{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('admin_doctors') }}">Dokter</a> <span>/</span> {{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">MANAJEMEN SDM</div><h1>{{ title }}</h1><p class="page-subtitle">Profil dokter dan akses ke dashboard dokter.</p></div><a class="button button-secondary" href="{{ url_for('admin_doctors') }}">← Kembali</a></div>
+<section class="panel form-panel">
+  {% if errors %}<div class="alert alert-error"><strong>Periksa formulir:</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" class="patient-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label class="field field-wide">Nama lengkap dokter<input name="full_name" value="{{ values.full_name }}" maxlength="120" required></label>
+      <label class="field field-wide">Spesialisasi
+        <select name="specialty_id" required>
+          <option value="" disabled {{ 'selected' if not values.specialty_id }}>Pilih spesialisasi</option>
+          {% for specialty in specialties %}<option value="{{ specialty.id }}" {{ 'selected' if values.specialty_id|string == specialty.id|string }}>{{ specialty.name }}</option>{% endfor %}
+        </select>
+      </label>
+      {% if title == "Tambah Dokter" %}
+      <label class="field">Username dokter<input name="username" value="{{ values.username }}" pattern="[A-Za-z0-9._\-]{3,64}" minlength="3" maxlength="64" required></label>
+      <label class="field">Kata sandi awal<input type="password" name="password" minlength="5" autocomplete="new-password" required></label>
+      {% else %}
+      <div class="field"><span>Username akun</span><strong>{{ doctor.username }}</strong></div>
+      {% endif %}
+    </div>
+    {% if title == "Tambah Dokter" %}<p class="form-hint">Belum ada spesialisasi? <a href="{{ url_for('admin_specialties') }}">Tambahkan pilihan spesialisasi</a> terlebih dahulu.</p>{% endif %}
+    <div class="form-actions"><a class="button button-secondary" href="{{ url_for('admin_doctors') }}">Batal</a><button class="button button-primary" type="submit">Simpan Dokter →</button></div>
+  </form>
+</section>
+{% endblock %}

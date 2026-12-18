@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Daftar Pasien | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="register-layout">
+    <header class="register-header">
+      <a class="brand" href="{{ url_for('login') }}">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>Medi<span class="brand-light">Care</span><small>HOSPITAL MANAGEMENT</small></span>
+      </a>
+      <div class="register-existing">Sudah punya akun? <a href="{{ url_for('login') }}">Masuk</a></div>
+    </header>
+    <section class="register-card">
+      <div class="auth-eyebrow">PORTAL PASIEN MEDICARE</div>
+      <h1>Buat akun pasien</h1>
+      <p class="auth-subtitle">Daftarkan informasi Anda untuk mengakses portal pasien.</p>
+      {% if errors %}
+      <div class="alert alert-error" role="alert">
+        <strong>Periksa kembali formulir:</strong>
+        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+      </div>
+      {% endif %}
+      <form method="post" class="register-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="register-section-title"><span class="section-number">01</span><div><strong>Informasi pasien</strong><small>Gunakan data Anda sendiri agar profil akurat.</small></div></div>
+        <div class="register-grid">
+          <label class="field field-wide">Nama lengkap
+            <input name="full_name" value="{{ values.full_name }}" maxlength="120" placeholder="Nama sesuai identitas" required>
+          </label>
+          <label class="field">Jenis kelamin
+            <select name="gender" required>
+              <option value="" disabled {{ 'selected' if not values.gender }}>Pilih jenis kelamin</option>
+              {% for gender in genders %}<option value="{{ gender }}" {{ 'selected' if values.gender == gender }}>{{ gender }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field">Tanggal lahir
+            <input type="date" name="birth_date" value="{{ values.birth_date }}" required>
+          </label>
+          <label class="field">Nomor telepon
+            <input type="tel" name="phone" value="{{ values.phone }}" maxlength="30" placeholder="Contoh: 081234567890" required>
+          </label>
+          <label class="field">Golongan darah
+            <select name="blood_type" required>
+              <option value="" disabled {{ 'selected' if not values.blood_type }}>Pilih golongan darah</option>
+              {% for blood_type in blood_types %}<option value="{{ blood_type }}" {{ 'selected' if values.blood_type == blood_type }}>{{ blood_type }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="field field-wide">Alamat lengkap
+            <textarea name="address" rows="2" maxlength="500" placeholder="Alamat tempat tinggal" required>{{ values.address }}</textarea>
+          </label>
+        </div>
+        <div class="register-section-title register-section-spaced"><span class="section-number">02</span><div><strong>Informasi akun</strong><small>Kata sandi minimal 5 karakter.</small></div></div>
+        <div class="register-grid">
+          <label class="field field-wide">Username
+            <input name="username" value="{{ username }}" minlength="3" maxlength="64" pattern="[A-Za-z0-9._\-]{3,64}" autocomplete="username" placeholder="Pilih username untuk masuk" required>
+          </label>
+          <label class="field">Kata sandi
+            <input type="password" name="password" minlength="5" autocomplete="new-password" placeholder="Minimal 5 karakter" required>
+          </label>
+          <label class="field">Konfirmasi kata sandi
+            <input type="password" name="password_confirmation" minlength="5" autocomplete="new-password" placeholder="Ulangi kata sandi" required>
+          </label>
+        </div>
+        <div class="register-privacy"><span class="help-icon">i</span><p>Pendaftaran membuat profil pasien baru. Jangan gunakan data orang lain. Untuk data pasien yang sudah terdaftar, minta petugas rumah sakit membuatkan akun portal.</p></div>
+        <div class="register-actions">
+          <a class="button button-secondary" href="{{ url_for('login') }}">Kembali</a>
+          <button class="button button-primary" type="submit">Daftar <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </section>
+    <footer class="register-footer">© 2026 MediCare <span>•</span> Layanan kesehatan terintegrasi</footer>
+  </main>
+</body>
+</html>

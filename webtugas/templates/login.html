@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Masuk | MediCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-promo">
+      <a class="brand auth-brand" href="{{ url_for('login') }}">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>Medi<span class="brand-light">Care</span><small>HOSPITAL MANAGEMENT</small></span>
+      </a>
+      <div class="promo-copy">
+        <div class="promo-pill"><span class="online-dot"></span> Layanan kesehatan, lebih terhubung</div>
+        <h1>Perawatan dimulai dengan kepedulian.</h1>
+        <p>Masuk ke portal MediCare untuk mengakses informasi layanan rumah sakit dengan mudah dan aman.</p>
+        <div class="promo-illustration" aria-hidden="true">
+          <div class="illustration-cross">+</div><div class="illustration-orbit orbit-one"></div><div class="illustration-orbit orbit-two"></div>
+          <span class="illustration-spark spark-one">✦</span><span class="illustration-spark spark-two">✦</span>
+          <div class="illustration-caption"><span class="online-dot"></span> Portal kesehatan MediCare</div>
+        </div>
+      </div>
+      <div class="promo-footer">© 2026 MediCare <span>•</span> Sistem Manajemen Rumah Sakit</div>
+    </section>
+    <section class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <span class="brand-mark" aria-hidden="true">+</span><strong>Medi<span class="brand-light">Care</span></strong>
+        </div>
+        <div class="auth-eyebrow">SELAMAT DATANG KEMBALI</div>
+        <h2>Masuk ke akun Anda</h2>
+        <p class="auth-subtitle">Gunakan username dan kata sandi yang terdaftar.</p>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }}" role="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="post" class="login-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="field">Username
+            <span class="input-with-icon"><span aria-hidden="true">♙</span>            <input name="username" value="{{ username|default('') }}" autocomplete="username" placeholder="Masukkan username" required autofocus></span>
+          </label>
+          <label class="field">Kata sandi
+            <span class="input-with-icon"><span aria-hidden="true">⌑</span><input type="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required></span>
+          </label>
+          <button class="button button-primary login-submit" type="submit">Masuk <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="auth-register">Belum punya akun pasien? <a href="{{ url_for('register') }}">Daftar sekarang</a></div>
+        <div class="auth-help"><span class="help-icon">i</span><p>Gunakan akun Anda sendiri. Jika data pasien Anda sudah terdaftar, hubungi petugas untuk mengaktifkan portal pasien.</p></div>
+      </div>
+      <div class="auth-mobile-footer">© 2026 MediCare <span>•</span> Layanan kesehatan terintegrasi</div>
+    </section>
+  </main>
+</body>
+</html>

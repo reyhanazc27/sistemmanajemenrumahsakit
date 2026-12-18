@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Halaman Tidak Ditemukan | MediCare{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <div class="eyebrow">404</div>
+  <h1>Data tidak ditemukan</h1>
+  <p>Halaman atau data pasien yang Anda cari tidak tersedia.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Kembali ke Dashboard</a>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Buat Janji Temu | MediCare{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('patient_portal') }}">Portal Pasien</a> <span>/</span> Buat Janji Temu{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PEMESANAN LAYANAN</div><h1>Buat Janji Temu</h1><p class="page-subtitle">Dokter dan layanan disesuaikan berdasarkan spesialisasi.</p></div><a class="button button-secondary" href="{{ url_for('patient_appointments') }}">Janji Saya</a></div>
+<section class="panel form-panel booking-panel">
+  <div class="form-section-title"><span class="section-number">01</span><div><strong>Cari jadwal</strong><small>Jadwal menyesuaikan slot yang dibuka dokter.</small></div></div>
+  <form method="get" class="booking-filter">
+    <label class="field">Jenis layanan
+      <select name="service_id"><option value="">Semua layanan</option>{% for service in services %}<option value="{{ service.id }}" {{ 'selected' if service.id == service_filter }}>{{ service.name }} · Rp {{ "{:,.0f}".format(service.price).replace(",", ".") }}</option>{% endfor %}</select>
+    </label>
+    <label class="field">Dokter
+      <select name="doctor_id"><option value="">Semua dokter</option>{% for doctor in doctors %}<option value="{{ doctor.id }}" {{ 'selected' if doctor.id == doctor_filter }}>{{ doctor.full_name }} — {{ doctor.specialty }}</option>{% endfor %}</select>
+    </label>
+    <button class="button button-secondary filter-button" type="submit">Cari Jadwal</button>
+  </form>
+  {% if slots %}
+  <form method="post" class="booking-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="slot-picker">
+      <legend>Pilih tanggal dan jam yang tersedia</legend>
+      <p class="slot-picker-hint">Pilih salah satu slot yang telah dibuka dokter.</p>
+      <div class="slot-options">
+        {% for slot in slots %}
+        <label class="slot-choice">
+          <input type="radio" name="slot_id" value="{{ slot.id }}" required>
+          <span>
+            <strong>{{ slot.starts_at.strftime("%d %B %Y") }}</strong>
+            <span class="slot-time">{{ slot.starts_at.strftime("%H:%M") }}</span>
+            <span>{{ slot.doctor_name }} · {{ slot.specialty }}</span>
+            <span>{{ slot.service_name }} · Rp {{ "{:,.0f}".format(slot.price).replace(",", ".") }}</span>
+          </span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label class="field">Keluhan atau catatan untuk dokter <span class="optional">(opsional)</span><textarea name="reason" maxlength="500" rows="3" placeholder="Tuliskan alasan konsultasi singkat"></textarea></label>
+    <div class="booking-summary"><span>Tagihan dibuat setelah dokter mengonfirmasi janji.</span><button class="button button-primary" type="submit">Ajukan Janji Temu →</button></div>
+  </form>
+  {% else %}
+  <div class="empty-state booking-empty"><div class="empty-icon">▣</div><strong>Belum ada jadwal tersedia</strong><p>Dokter belum membuka slot untuk pilihan ini. Silakan coba lagi nanti atau pilih dokter/layanan lain.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Billing | MediCare{% endblock %}
+{% block breadcrumb %}Billing{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">KEUANGAN</div><h1>Billing Layanan</h1><p class="page-subtitle">Tagihan terbit saat dokter mengonfirmasi janji. Catat pembayaran secara manual.</p></div></div>
+<section class="panel"><div class="table-wrap">
+  <table><thead><tr><th>TAGIHAN</th><th>PASIEN</th><th>DOKTER</th><th>LAYANAN</th><th>JADWAL</th><th>JUMLAH</th><th>STATUS</th><th>AKSI</th></tr></thead>
+    <tbody>{% for bill in bills %}
+    <tr><td>#INV-{{ "%05d"|format(bill.id) }}</td><td>{{ bill.patient_name }}</td><td>{{ bill.doctor_name }}</td><td>{{ bill.service_name }}</td><td>{{ bill.starts_at.strftime("%d %b %Y, %H:%M") }}</td><td><strong>Rp {{ "{:,.0f}".format(bill.amount).replace(",", ".") }}</strong></td>
+      <td><span class="status-badge {{ 'status-active' if bill.status == 'paid' else 'status-pending' }}">{{ "Lunas" if bill.status == "paid" else "Belum dibayar" }}</span>{% if bill.payment_method %}<div class="muted-small">{{ bill.payment_method }}</div>{% endif %}</td>
+      <td>{% if bill.status == "unpaid" %}
+        <form method="post" action="{{ url_for('pay_billing', billing_id=bill.id) }}" class="pay-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="payment_method" aria-label="Metode pembayaran" required>{% for method in payment_methods %}<option value="{{ method }}">{{ method }}</option>{% endfor %}</select>
+          <button class="action-link" type="submit">Catat bayar</button>
+        </form>
+      {% else %}—{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="8"><div class="empty-state"><strong>Belum ada tagihan</strong><p>Tagihan muncul setelah dokter mengonfirmasi janji temu.</p></div></td></tr>{% endfor %}</tbody>
+  </table>
+</div></section>
+{% endblock %}

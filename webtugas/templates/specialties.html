@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Spesialisasi | MediCare{% endblock %}
+{% block breadcrumb %}Spesialisasi{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">KATALOG MEDIS</div><h1>Spesialisasi</h1><p class="page-subtitle">Pilihan umum tersedia otomatis. Daftar ini dipakai bersama oleh profil dokter dan jenis layanan.</p></div>
+</div>
+<div class="specialty-management">
+  <section class="panel specialty-add-panel">
+    <div class="panel-heading"><div><h2>Tambah Spesialisasi</h2><p>Contoh: Umum, Jantung, Anak, Kulit.</p></div></div>
+    {% if errors %}<div class="alert alert-error"><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+    <form method="post" class="specialty-add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="field">Nama spesialisasi<input name="name" value="{{ name }}" maxlength="100" placeholder="Contoh: Jantung" required></label>
+      <button class="button button-primary" type="submit">Tambah</button>
+    </form>
+  </section>
+  <section class="panel specialty-list-panel">
+    <div class="panel-heading"><div><h2>Pilihan Spesialisasi</h2><p>Pilih spesialisasi yang sama pada profil dokter dan jenis layanan.</p></div></div>
+    <div class="specialty-list">
+      {% for specialty in specialties %}<span class="specialty-chip">{{ specialty.name }}</span>{% else %}<p class="empty-row">Belum ada spesialisasi.</p>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

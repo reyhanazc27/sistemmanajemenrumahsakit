@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Janji Temu Saya | MediCare{% endblock %}
+{% block breadcrumb %}Janji Temu Saya{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">PORTAL PASIEN</div><h1>Janji Temu Saya</h1><p class="page-subtitle">Pantau konfirmasi dokter dan status tagihan.</p></div><a class="button button-primary" href="{{ url_for('new_appointment') }}">+ Buat Janji Temu</a></div>
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>JADWAL</th><th>DOKTER</th><th>LAYANAN</th><th>STATUS JANJI</th><th>TAGIHAN</th><th>AKSI</th></tr></thead>
+      <tbody>
+        {% for appointment in appointments %}
+        <tr>
+          <td>{{ appointment.starts_at.strftime("%d %b %Y, %H:%M") }}</td>
+          <td><strong>{{ appointment.doctor_name }}</strong><div class="muted-small">{{ appointment.specialty }}</div></td>
+          <td>{{ appointment.service_name }}</td>
+          <td><span class="status-badge status-{{ appointment.status }}">{{ appointment_states[appointment.status] }}</span></td>
+          <td>{% if appointment.billing_id %}Rp {{ "{:,.0f}".format(appointment.amount).replace(",", ".") }}<div class="muted-small">{{ "Lunas" if appointment.billing_status == "paid" else "Belum dibayar" }}</div>{% else %}Belum diterbitkan{% endif %}</td>
+          <td>{% if appointment.status == "pending" %}
+            <form method="post" action="{{ url_for('cancel_appointment', appointment_id=appointment.id) }}" onsubmit="return confirm('Batalkan janji temu ini?')">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="action-link action-delete" type="submit">Batalkan</button>
+            </form>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6"><div class="empty-state"><strong>Belum ada janji temu</strong><p>Jadwal yang Anda ajukan akan tampil di sini.</p><a class="button button-primary button-small" href="{{ url_for('new_appointment') }}">Cari Jadwal</a></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

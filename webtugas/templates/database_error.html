@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Database Tidak Tersedia | MediCare{% endblock %}
+{% block content %}
+<section class="panel error-panel">
+  <div class="error-icon">!</div>
+  <div class="eyebrow">KONEKSI DATABASE</div>
+  <h1>Database belum dapat diakses</h1>
+  <p>Pastikan MySQL atau MariaDB di Laragon sedang berjalan. Aplikasi menggunakan pengaturan default <code>127.0.0.1:3306</code>, user <code>root</code>, dan database <code>rumah_sakit</code>.</p>
+  <p>Jika konfigurasi Laragon berbeda, atur variabel lingkungan <code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, dan <code>DB_NAME</code>, lalu jalankan ulang aplikasi.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Coba lagi</a>
+</section>
+{% endblock %}

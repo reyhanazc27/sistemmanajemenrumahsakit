@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | MediCare{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">RINGKASAN HARI INI</div>
+    <h1>Dashboard</h1>
+    <p class="page-subtitle">Selamat datang kembali. Berikut ringkasan data pasien rumah sakit.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('new_patient') }}"><span class="button-plus">+</span> Tambah Pasien</a>
+</div>
+
+<div class="stat-grid">
+  <article class="stat-card">
+    <div class="stat-icon icon-blue">♙</div>
+    <div class="stat-label">Total Pasien</div>
+    <div class="stat-value">{{ stats.total }}<span class="stat-unit"> pasien</span></div>
+    <div class="stat-note">Seluruh data pasien terdaftar</div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon icon-green">✚</div>
+    <div class="stat-label">Pasien Aktif</div>
+    <div class="stat-value">{{ stats.active }}<span class="stat-unit"> pasien</span></div>
+    <div class="stat-note"><span class="mini-dot green-dot"></span> Sedang dalam perawatan</div>
+  </article>
+  <article class="stat-card">
+    <div class="stat-icon icon-purple">✓</div>
+    <div class="stat-label">Perawatan Selesai</div>
+    <div class="stat-value">{{ stats.completed }}<span class="stat-unit"> pasien</span></div>
+    <div class="stat-note">Status perawatan selesai</div>
+  </article>
+</div>
+
+<section class="panel patient-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Data Pasien</h2>
+      <p>Kelola informasi pasien yang terdaftar di rumah sakit.</p>
+    </div>
+    <form class="search-form" method="get" action="{{ url_for('index') }}" role="search">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input type="search" name="q" value="{{ search }}" placeholder="Cari nama atau telepon..." aria-label="Cari pasien">
+      {% if search %}<a class="clear-search" href="{{ url_for('index') }}" aria-label="Hapus pencarian">×</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>PASIEN</th><th>JENIS KELAMIN</th><th>TANGGAL LAHIR</th><th>TELEPON</th><th>GOL. DARAH</th><th>STATUS</th><th class="actions-heading">AKSI</th></tr>
+      </thead>
+      <tbody>
+        {% for patient in patients %}
+        <tr>
+          <td><div class="patient-cell"><span class="patient-avatar avatar-{{ loop.index0 % 5 }}">{{ patient.full_name[:1]|upper }}</span><div><strong>{{ patient.full_name }}</strong><small>RM-{{ "%05d"|format(patient.id) }}</small></div></div></td>
+          <td>{{ patient.gender }}</td>
+          <td>{{ patient.birth_date.strftime("%d %b %Y") }}</td>
+          <td>{{ patient.phone }}</td>
+          <td><span class="blood-chip">{{ patient.blood_type }}</span></td>
+          <td><span class="status-badge {{ 'status-active' if patient.status == 'Aktif' else 'status-done' }}"><span></span>{{ patient.status }}</span></td>
+          <td>
+            <div class="row-actions">
+              <a class="action-link" href="{{ url_for('edit_patient', patient_id=patient.id) }}" aria-label="Edit {{ patient.full_name }}" title="Edit pasien">Edit</a>
+              <form method="post" action="{{ url_for('remove_patient', patient_id=patient.id) }}" onsubmit="return confirm('Hapus data {{ patient.full_name }}? Tindakan ini tidak dapat dibatalkan.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="action-link action-delete" type="submit" aria-label="Hapus {{ patient.full_name }}" title="Hapus pasien">Hapus</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">
+          <div class="empty-state">
+            <div class="empty-icon">♙</div>
+            <strong>{{ "Pasien tidak ditemukan" if search else "Belum ada data pasien" }}</strong>
+            <p>{{ "Coba kata kunci pencarian lain." if search else "Tambahkan data pasien pertama untuk mulai mengelola informasi." }}</p>
+            {% if not search %}<a class="button button-primary button-small" href="{{ url_for('new_patient') }}">Tambah Pasien</a>{% endif %}
+          </div>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer"><span>Menampilkan <strong>{{ patients|length }}</strong> pasien{% if search %} untuk pencarian “{{ search }}”{% endif %}</span><span>Data tersimpan di database lokal</span></div>
+</section>
+{% endblock %}

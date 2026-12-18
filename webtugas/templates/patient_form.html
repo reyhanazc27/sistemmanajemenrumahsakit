@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | MediCare{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('index') }}">Data Pasien</a> <span>/</span> {{ title }}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <div class="eyebrow">MANAJEMEN PASIEN</div>
+    <h1>{{ title }}</h1>
+    <p class="page-subtitle">Lengkapi informasi pasien pada formulir berikut.</p>
+  </div>
+  <a class="button button-secondary" href="{{ url_for('index') }}">← Kembali</a>
+</div>
+
+<section class="panel form-panel">
+  {% if errors %}
+  <div class="alert alert-error" role="alert">
+    <strong>Periksa kembali formulir:</strong>
+    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  <form method="post" class="patient-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section-title"><span class="section-number">01</span><div><strong>Informasi Pribadi</strong><small>Data dasar identitas pasien</small></div></div>
+    <div class="form-grid">
+      <label class="field field-wide">Nama lengkap <span class="required">*</span>
+        <input name="full_name" value="{{ values.full_name }}" maxlength="120" placeholder="Masukkan nama lengkap" required>
+      </label>
+      <label class="field">Jenis kelamin <span class="required">*</span>
+        <select name="gender" required>
+          <option value="" disabled {{ 'selected' if not values.gender }}>Pilih jenis kelamin</option>
+          {% for gender in genders %}<option value="{{ gender }}" {{ 'selected' if values.gender == gender }}>{{ gender }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Tanggal lahir <span class="required">*</span>
+        <input type="date" name="birth_date" value="{{ values.birth_date }}" max="{{ today if today is defined else '' }}" required>
+      </label>
+    </div>
+    <div class="form-section-title form-section-spaced"><span class="section-number">02</span><div><strong>Informasi Kontak & Medis</strong><small>Informasi yang dibutuhkan untuk pelayanan</small></div></div>
+    <div class="form-grid">
+      <label class="field">Nomor telepon <span class="required">*</span>
+        <input type="tel" name="phone" value="{{ values.phone }}" maxlength="30" placeholder="Contoh: 081234567890" required>
+      </label>
+      <label class="field">Golongan darah <span class="required">*</span>
+        <select name="blood_type" required>
+          <option value="" disabled {{ 'selected' if not values.blood_type }}>Pilih golongan darah</option>
+          {% for blood_type in blood_types %}<option value="{{ blood_type }}" {{ 'selected' if values.blood_type == blood_type }}>{{ blood_type }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Status perawatan <span class="required">*</span>
+        <select name="status" required>
+          {% for status in statuses %}<option value="{{ status }}" {{ 'selected' if values.status == status }}>{{ status }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field field-wide">Alamat lengkap <span class="required">*</span>
+        <textarea name="address" rows="3" maxlength="500" placeholder="Masukkan alamat lengkap pasien" required>{{ values.address }}</textarea>
+      </label>
+    </div>
+    <div class="form-section-title form-section-spaced"><span class="section-number">03</span><div><strong>Akun Portal Pasien</strong><small>{{ "Ubah username atau isi kata sandi baru untuk mereset akun." if has_account else "Opsional — buat akun agar pasien dapat melihat profilnya sendiri." }}</small></div></div>
+    <div class="form-grid">
+      <label class="field">Username akun
+        <input name="account_username" value="{{ account_username }}" maxlength="64" minlength="3" pattern="[A-Za-z0-9._\-]{3,64}" placeholder="Contoh: pasien.andi">
+      </label>
+      <label class="field">{{ "Kata sandi baru" if has_account else "Kata sandi awal" }}
+        <input type="password" name="account_password" minlength="5" autocomplete="new-password" placeholder="{{ 'Kosongkan jika tidak ingin mengganti' if has_account else 'Minimal 5 karakter' }}">
+      </label>
+    </div>
+    <div class="form-actions">
+      <a class="button button-secondary" href="{{ url_for('index') }}">Batal</a>
+      <button class="button button-primary" type="submit">{{ "Simpan Perubahan" if title == "Edit Pasien" else "Simpan Pasien" }} <span aria-hidden="true">→</span></button>
+    </div>
+  </form>
+</section>
+{% endblock %}
